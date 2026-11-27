@@ -159,7 +159,7 @@
         '<div><span>Category multiple' + (c ? ' · ' + c.peers + (c.peers === 1 ? ' live peer' : ' live peers') : ' · market median') + '</span><span>' + m.toFixed(3) + '×</span></div>' +
         '<div><span>Growth · 7d ' + (r.ch7 === null ? 'unreported' : (r.ch7 > 0 ? '+' : '') + r.ch7.toFixed(1) + '%') + ' at weight ' + R.model.growth_weight + '</span><span>' + growth.toFixed(3) + '×</span></div>' +
         '<div><span>Maturity · ' + (r.age === null ? 'age unreported' : r.age + ' days tracked') + '</span><span>' + maturity.toFixed(3) + '×</span></div>' +
-        '<div><span>Implied value</span><span>' + money(r.value) + '</span></div>' +
+        '<div><span>Implied value, computed from the unrounded factors above</span><span>' + money(r.value) + '</span></div>' +
       '</div>' +
       '<div class="d-section"><h4>How to farm it</h4><ol class="steps">' + steps.map(function (s) {
         return '<li>' + esc(s.text) + '<span class="meta">Cost: <b>' + esc(s.cost) + '</b> · Time: <b>' + esc(s.time) + '</b></span></li>';

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launch Radar — implied value of protocols that record no token</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="scope" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="20" class="ring"></circle>
+      <circle cx="22" cy="22" r="12" class="ring faint"></circle>
+      <line x1="22" y1="2" x2="22" y2="42" class="axis"></line>
+      <line x1="2" y1="22" x2="42" y2="22" class="axis"></line>
+      <g class="sweep"><path d="M22 22 L22 2 A20 20 0 0 1 38 8 Z"></path></g>
+      <circle cx="22" cy="22" r="2" class="pip"></circle>
+    </svg>
+    <div>
+      <h1>Launch Radar</h1>
+      <p class="sub">What a token would be worth, if the protocol's record stayed as it is</p>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>Snapshot</dt><dd id="f-date">—</dd></div>
+    <div><dt>Ranked</dt><dd id="f-board">—</dd></div>
+    <div><dt>Watchlist</dt><dd id="f-watch">—</dd></div>
+    <div><dt>Live tokens</dt><dd id="f-live">—</dd></div>
+    <div><dt>Model</dt><dd id="f-model">—</dd></div>
+  </dl>
+</header>
+
+<section class="strip">
+  <p class="eq">implied value <span class="op">=</span> TVL <span class="op">×</span> <b id="s-mult">category multiple</b> <span class="op">×</span> growth <span class="op">×</span> maturity</p>
+  <p class="hint" id="s-hint">Each category's multiple is the median market-cap over TVL of the protocols in it whose token already trades.</p>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-view="board" role="tab">Pre-token board</button>
+  <button class="tab" data-view="live" role="tab">Live tokens</button>
+  <button class="tab" data-view="method" role="tab">Method</button>
+</nav>
+
+<main>
+  <section id="view-board">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search protocols, categories, chains" aria-label="Search">
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="rank">Sort: rank</option>
+        <option value="value">Sort: implied value</option>
+        <option value="tvl">Sort: TVL</option>
+        <option value="growth">Sort: 7-day growth</option>
+        <option value="name">Sort: name</option>
+      </select>
+      <label class="toggle"><input id="watch" type="checkbox"> Watchlist only</label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="table-wrap">
+      <table id="board">
+        <thead><tr>
+          <th class="c-rank">#</th><th>Protocol</th><th class="c-cat">Category</th><th class="c-chain">Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th class="c-band">Band</th><th class="num c-peers">Peers</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-live" hidden>
+    <p class="lede">The protocols whose token already trades. Their market cap over TVL is where every multiple on the board comes from: the board is this table's median, applied to the protocols that have no token yet.</p>
+    <div class="table-wrap">
+      <table id="live">
+        <thead><tr><th>Protocol</th><th class="c-cat">Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Cap / TVL</th><th class="num">7d</th></tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-method" hidden>
+    <div class="prose">
+      <h2>How a row gets its number</h2>
+      <ol>
+        <li><b>The multiple.</b> Every protocol whose token trades has a market cap and a TVL. Their ratio, market cap over TVL, is what the market pays for a dollar of TVL in that category. The board takes the median of those ratios, shrinks it toward the whole market's median when the category is thin, and clamps it: a category with fewer than three live tokens borrows the market's median instead of setting its own.</li>
+        <li><b>Growth.</b> The protocol's seven-day change, held between -50% and +100% and weighted at 0.35, so a good week lifts a row by a third of its move and never decides the board on its own.</li>
+        <li><b>Maturity.</b> A protocol that has been tracked longer earns up to 20% more: 0.85 plus 0.35 for each of the first three years, because a record that has lasted is the only evidence the snapshot carries.</li>
+        <li><b>The band.</b> The same category's 25th and 75th percentile ratios bound the point estimate, so a row states how far its peers disagree.</li>
+      </ol>
+      <h2>What this is not</h2>
+      <p>A protocol that <i>records no token</i> may still have one that DefiLlama does not carry: the snapshot is a record, not a proof. The board says nothing about whether or when a token is issued, and an implied value is this entry's own claim, not a forecast. Wrapped, staked and bridged products of tokens that already trade, exchange products and versioned pools are left out, because each is a product of a token that exists rather than a launch to come.</p>
+      <h2>Every category's multiple</h2>
+      <div class="table-wrap"><table id="cats">
+        <thead><tr><th>Category</th><th class="num">Live peers</th><th class="num">Median cap/TVL</th><th class="num">25th</th><th class="num">75th</th><th class="num">Multiple used</th></tr></thead>
+        <tbody id="cat-rows"></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<aside id="detail" class="detail" hidden aria-live="polite">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div id="detail-body"></div>
+</aside>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
